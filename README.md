@@ -1,16 +1,35 @@
 # 100 days of GPU computing
 
-I’m learning CUDA with *Programming Massively Parallel Processors: A Hands-on Approach* (4th edition). My [100-day fieldbook](docs/PMPP-100-Day-Fieldbook.md) starts with data parallelism and ends with a benchmark of two numerically stable softmax kernels. The [PDF version](docs/PMPP-100-Day-Fieldbook.pdf) has a checkbox for each day.
+This 100-day course in GPU kernel engineering starts with data parallelism and ends with a benchmark of three stable softmax kernels. Each lab asks for a prediction, a correctness check and evidence for the result.
+
+**[Open the fieldbook](docs/PMPP-100-Day-Fieldbook.md)** · [Printable PDF with interactive checkboxes](docs/PMPP-100-Day-Fieldbook.pdf)
+
+The daily readings pair *Programming Massively Parallel Processors* (4th edition) with the [CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/index.html), [CUDA Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html) and NVIDIA profiling guides. Each lesson names the relevant sections, examples or tutorials.
+
+## Curriculum
+
+| Days | Project |
+| --- | --- |
+| 1–18 | Write and verify vector and image kernels. Map threads to warps and estimate occupancy. |
+| 19–36 | Test L2 reuse, bank conflicts and memory bandwidth. Profile kernels and build a roofline model. |
+| 37–48 | Optimize matrix multiplication and compare with cuBLAS. |
+| 49–66 | Build reductions, scans, histograms, filters, stencils, a radix sort and sparse kernels. |
+| 67–82 | Test streams and multi-GPU transfers. Inspect PTX and SASS and try Tensor Core operations. |
+| 83–90 | Explore Triton, CUTLASS, CuTe, LayerNorm and attention. |
+| 91–100 | Benchmark thread, block and vectorized softmax designs against a double-precision reference. |
 
 I use ChatGPT as a study guide to help me break down tricky concepts and work through each day’s exercises.
 
 ## Daily exercises
 
-| Day | Exercise | Source |
-| --- | --- | --- |
-| 001 | Compare independent RGB-to-grayscale conversions with a running sum that depends on the previous result. | [C++](day001/main.cpp) |
-| 002 | Ask the CUDA runtime how many GPUs it can see and handle the case where none are available. | [CUDA](day002/main.cu) |
-| 003 | Add two vectors on the CPU and test the result checker by introducing deliberate errors. | [C++](day003/main.cpp) |
+**4 of 100 days complete.** Next up is [Day 5 in the fieldbook](docs/PMPP-100-Day-Fieldbook.md#days-510--first-kernels), where each GPU thread gets an array index.
+
+| Day | Topic | Exercise | Source |
+| --- | --- | --- | --- |
+| 001 | Data parallelism | Compare independent RGB-to-grayscale conversions with a running sum that depends on the previous result. | [C++](day001/main.cpp) |
+| 002 | Device discovery | Count visible GPUs with `cudaGetDeviceCount` and handle errors and zero devices. | [CUDA](day002/main.cu) |
+| 003 | CPU reference | Add two vectors and test the result checker by introducing errors at indices 2 and 17. | [C++](day003/main.cpp) |
+| 004 | Host–device transfers | Copy 1,003 floats to the GPU and back with `cudaMemcpy`. Verify every value and account for 4,012 bytes each way. | [CUDA](day004/roundtirp.cu) |
 
 ## Run the examples
 
@@ -24,9 +43,10 @@ c++ -std=c++17 day003/main.cpp -o build/day003 && ./build/day003
 
 Day 3 deliberately changes the values at indices 2 and 17 in separate tests. The two mismatch messages are expected. The last check should pass after the program restores the value at index 17.
 
-For Day 2, use a machine with the CUDA Toolkit and an NVIDIA GPU.
+For Days 2 and 4, use a machine with the CUDA Toolkit and an NVIDIA GPU.
 
 ```sh
 mkdir -p build
 nvcc day002/main.cu -o build/day002 && ./build/day002
+nvcc day004/roundtirp.cu -o build/day004 && ./build/day004
 ```
