@@ -22,7 +22,7 @@ I use ChatGPT as a study guide to help me break down tricky concepts and work th
 
 ## Daily exercises
 
-**4 of 100 days complete.** Next up is [Day 5 in the fieldbook](docs/PMPP-100-Day-Fieldbook.md#days-510--first-kernels), where each GPU thread gets an array index.
+**5 of 100 days complete.** On [Day 6](docs/PMPP-100-Day-Fieldbook.md#days-510--first-kernels), run vector addition on the GPU and check every result against the CPU reference.
 
 | Day | Topic | Exercise | Source |
 | --- | --- | --- | --- |
@@ -30,18 +30,22 @@ I use ChatGPT as a study guide to help me break down tricky concepts and work th
 | 002 | Device discovery | Count visible GPUs with `cudaGetDeviceCount` and handle errors and zero devices. | [CUDA](day002/main.cu) |
 | 003 | CPU reference | Add two vectors and test the result checker by introducing errors at indices 2 and 17. | [C++](day003/main.cpp) |
 | 004 | Host–device transfers | Copy 1,003 floats to the GPU and back with `cudaMemcpy`. Verify every value and account for 4,012 bytes each way. | [CUDA](day004/roundtirp.cu) |
+| 005 | Thread indexing | Simulate three blocks of four threads for 10 outputs. Use the same bounds check in a CUDA vector addition kernel. | [C++](day005/day005.cpp) · [CUDA](day005/add_kernel.cuh) |
 
 ## Run the examples
 
-Run these commands from the repository root. Days 1 and 3 only need a C++ compiler.
+Run these commands from the repository root. The CPU examples for Days 1, 3 and 5 only need a C++ compiler.
 
 ```sh
 mkdir -p build
 c++ -std=c++17 day001/main.cpp -o build/day001 && ./build/day001
 c++ -std=c++17 day003/main.cpp -o build/day003 && ./build/day003
+c++ -std=c++17 day005/day005.cpp -o build/day005 && ./build/day005
 ```
 
 Day 3 deliberately changes the values at indices 2 and 17 in separate tests. The two mismatch messages are expected. The last check should pass after the program restores the value at index 17.
+
+The Day 5 simulation should report one write per index from 0 through 9 and `skipped = 2`. The bounds check prevents threads 10 and 11 from writing past the end of the array.
 
 For Days 2 and 4, use a machine with the CUDA Toolkit and an NVIDIA GPU.
 
