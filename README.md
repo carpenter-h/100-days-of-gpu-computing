@@ -22,7 +22,7 @@ I use ChatGPT as a study guide to help me break down tricky concepts and work th
 
 ## Daily exercises
 
-**5 of 100 days complete.** On [Day 6](docs/PMPP-100-Day-Fieldbook.md#days-510--first-kernels), run vector addition on the GPU and check every result against the CPU reference.
+**6 of 100 days complete.** On [Day 7](docs/PMPP-100-Day-Fieldbook.md#days-510--first-kernels), test vector addition just below and above a block boundary across 12 size and block-size cases.
 
 | Day | Topic | Exercise | Source |
 | --- | --- | --- | --- |
@@ -31,6 +31,7 @@ I use ChatGPT as a study guide to help me break down tricky concepts and work th
 | 003 | CPU reference | Add two vectors and test the result checker by introducing errors at indices 2 and 17. | [C++](day003/main.cpp) |
 | 004 | Host–device transfers | Copy 1,003 floats to the GPU and back with `cudaMemcpy`. Verify every value and account for 4,012 bytes each way. | [CUDA](day004/roundtirp.cu) |
 | 005 | Thread indexing | Simulate three blocks of four threads for 10 outputs. Use the same bounds check in a CUDA vector addition kernel. | [C++](day005/day005.cpp) · [CUDA](day005/add_kernel.cuh) |
+| 006 | Vector addition | Launch `add_kernel` for 1,003 floats across 4 blocks of 256 threads (21 unused), check launch and sync errors, and verify every result against the CPU reference. | [CUDA](day006/vec_add.cu) · [Kernel](day006/add_kernel.cuh) |
 
 ## Run the examples
 
@@ -47,10 +48,11 @@ Day 3 deliberately changes the values at indices 2 and 17 in separate tests. The
 
 The Day 5 simulation should report one write per index from 0 through 9 and `skipped = 2`. The bounds check prevents threads 10 and 11 from writing past the end of the array.
 
-For Days 2 and 4, use a machine with the CUDA Toolkit and an NVIDIA GPU.
+For Days 2, 4 and 6, use a machine with the CUDA Toolkit and an NVIDIA GPU.
 
 ```sh
 mkdir -p build
 nvcc day002/main.cu -o build/day002 && ./build/day002
 nvcc day004/roundtirp.cu -o build/day004 && ./build/day004
+nvcc day006/vec_add.cu -o build/day006 && ./build/day006
 ```
