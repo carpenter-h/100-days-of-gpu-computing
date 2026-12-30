@@ -2,14 +2,8 @@
 #include <vector>
 #include <random>
 #include <cuda_runtime.h>
-#include "add_kernel.cuh"
+#include "vec_add.cuh"
 
-
-void vecAddCPU(const float* A, const float* B, float* C, int n) {
-    for (int i = 0; i < n; i++) {
-        C[i] = A[i] + B[i];
-    }
-}
 
 int check(const float* expected, const float* actual, int n) {
 

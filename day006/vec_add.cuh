@@ -13,3 +13,10 @@ __global__ void add_kernel(const float* A, const float* B, float* C, int n) {
 
 
 }
+
+
+void vecAddCPU(const float* A, const float* B, float* C, int n) {
+    for (int i = 0; i < n; i++) {
+        C[i] = A[i] + B[i];
+    }
+}
