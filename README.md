@@ -22,7 +22,7 @@ I use ChatGPT as a study guide to help me break down tricky concepts and work th
 
 ## Daily exercises
 
-**6 of 100 days complete.** On [Day 7](docs/PMPP-100-Day-Fieldbook.md#days-510--first-kernels), test vector addition just below and above a block boundary across 12 size and block-size cases.
+**8 of 100 days complete.** On [Day 9](docs/PMPP-100-Day-Fieldbook.md#days-510--first-kernels), convert a 37 × 19 color image to grayscale on the GPU and verify every pixel against the CPU reference.
 
 | Day | Topic | Exercise | Source |
 | --- | --- | --- | --- |
@@ -31,28 +31,34 @@ I use ChatGPT as a study guide to help me break down tricky concepts and work th
 | 003 | CPU reference | Add two vectors and test the result checker by introducing errors at indices 2 and 17. | [C++](day003/main.cpp) |
 | 004 | Host–device transfers | Copy 1,003 floats to the GPU and back with `cudaMemcpy`. Verify every value and account for 4,012 bytes each way. | [CUDA](day004/roundtirp.cu) |
 | 005 | Thread indexing | Simulate three blocks of four threads for 10 outputs. Use the same bounds check in a CUDA vector addition kernel. | [C++](day005/day005.cpp) · [CUDA](day005/add_kernel.cuh) |
-| 006 | Vector addition | Launch `add_kernel` for 1,003 floats across 4 blocks of 256 threads (21 unused), check launch and sync errors, and verify every result against the CPU reference. | [CUDA](day006/vec_add.cu) · [Kernel](day006/add_kernel.cuh) |
+| 006 | Vector addition | Launch `add_kernel` for 1,003 floats across 4 blocks of 256 threads (21 unused), check launch and sync errors, and verify every result against the CPU reference. | [CUDA](day006/vec_add.cu) · [Header](day006/vec_add.cuh) |
+| 007 | Block boundaries | Test vector addition across 12 combinations of block sizes (128, 256) and lengths (0, 1, 255, 256, 257, 1,000,003), including empty and boundary edge cases. | [CUDA](day007/boundaries.cu) |
+| 008 | 2D thread indexing | Simulate a 3 × 2 grid of 16 × 16 blocks over a 37 × 19 image (1,536 threads: 703 valid writes, 833 skipped) and verify every pixel is written once. | [C++](day008/day008.cpp) |
 
 ## Run the examples
 
-Run these commands from the repository root. The CPU examples for Days 1, 3 and 5 only need a C++ compiler.
+Run these commands from the repository root. The CPU examples for Days 1, 3, 5 and 8 only need a C++ compiler.
 
 ```sh
 mkdir -p build
 c++ -std=c++17 day001/main.cpp -o build/day001 && ./build/day001
 c++ -std=c++17 day003/main.cpp -o build/day003 && ./build/day003
 c++ -std=c++17 day005/day005.cpp -o build/day005 && ./build/day005
+c++ -std=c++17 day008/day008.cpp -o build/day008 && ./build/day008
 ```
 
 Day 3 deliberately changes the values at indices 2 and 17 in separate tests. The two mismatch messages are expected. The last check should pass after the program restores the value at index 17.
 
 The Day 5 simulation should report one write per index from 0 through 9 and `skipped = 2`. The bounds check prevents threads 10 and 11 from writing past the end of the array.
 
-For Days 2, 4 and 6, use a machine with the CUDA Toolkit and an NVIDIA GPU.
+The Day 8 simulation should report 1,536 total threads, 703 valid threads, 833 skipped threads and 0 incorrectly written pixels.
+
+For Days 2, 4, 6 and 7, use a machine with the CUDA Toolkit and an NVIDIA GPU.
 
 ```sh
 mkdir -p build
 nvcc day002/main.cu -o build/day002 && ./build/day002
 nvcc day004/roundtirp.cu -o build/day004 && ./build/day004
 nvcc day006/vec_add.cu -o build/day006 && ./build/day006
+nvcc day007/boundaries.cu -o build/day007 && ./build/day007
 ```
