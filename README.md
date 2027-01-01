@@ -22,7 +22,7 @@ I use ChatGPT as a study guide to help me break down tricky concepts and work th
 
 ## Daily exercises
 
-**9 of 100 days complete.** On [Day 10](docs/PMPP-100-Day-Fieldbook.md#days-510--first-kernels), blur a grayscale image with a 3 × 3 box filter on the GPU and verify every pixel and corner against the CPU reference.
+**10 of 100 days complete.** On [Day 11](docs/PMPP-100-Day-Fieldbook.md#days-1118--gpu-architecture), draw the hardware behind a CUDA launch and trace two valid block schedules across two SMs.
 
 | Day | Topic | Exercise | Source |
 | --- | --- | --- | --- |
@@ -35,6 +35,7 @@ I use ChatGPT as a study guide to help me break down tricky concepts and work th
 | 007 | Block boundaries | Test vector addition across 12 combinations of block sizes (128, 256) and lengths (0, 1, 255, 256, 257, 1,000,003), including empty and boundary edge cases. | [CUDA](day007/boundaries.cu) |
 | 008 | 2D thread indexing | Simulate a 3 × 2 grid of 16 × 16 blocks over a 37 × 19 image (1,536 threads: 703 valid writes, 833 skipped) and verify every pixel is written once. | [C++](day008/day008.cpp) |
 | 009 | Grayscale conversion | Convert a 37 × 19 RGB image to grayscale on the GPU with a 3 × 2 grid of 16 × 16 blocks, verify every pixel against the CPU reference and check all four corners. | [CUDA](day009/grayscale.cu) |
+| 010 | Box blur | Blur grayscale images with a 3 × 3 box filter on the GPU and verify three test cases (3 × 3 corner case, constant 37 × 19 image, and a chained RGB-to-grayscale-to-blur pipeline) against the CPU reference. | [CUDA](day010/blur.cu) |
 
 ## Run the examples
 
@@ -54,7 +55,7 @@ The Day 5 simulation should report one write per index from 0 through 9 and `ski
 
 The Day 8 simulation should report 1,536 total threads, 703 valid threads, 833 skipped threads and 0 incorrectly written pixels.
 
-For Days 2, 4, 6, 7 and 9, use a machine with the CUDA Toolkit and an NVIDIA GPU.
+For Days 2, 4, 6, 7, 9 and 10, use a machine with the CUDA Toolkit and an NVIDIA GPU.
 
 ```sh
 mkdir -p build
@@ -63,4 +64,5 @@ nvcc day004/roundtirp.cu -o build/day004 && ./build/day004
 nvcc day006/vec_add.cu -o build/day006 && ./build/day006
 nvcc day007/boundaries.cu -o build/day007 && ./build/day007
 nvcc day009/grayscale.cu -o build/day009 && ./build/day009
+nvcc day010/blur.cu -o build/day010 && ./build/day010
 ```
